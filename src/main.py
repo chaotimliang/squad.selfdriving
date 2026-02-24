@@ -319,9 +319,8 @@ class Autopilot:
         # Vehicle controller (non-blocking)
         self.controller = VehicleController(vehicle_config)
 
-        # Dead reckoner
-        self._est_speed = vehicle_config.get("estimated_speed", 12.0)
-        self.dead_reckoner = DeadReckoner(speed=self._est_speed)
+        # Dead reckoner — initial speed is the class default; OCR overwrites it each tick
+        self.dead_reckoner = DeadReckoner()
 
         # Stuck detector
         stuck_threshold = vehicle_config.get("stuck_threshold_seconds", 15.0)
@@ -644,7 +643,7 @@ class Autopilot:
                 # Clamp CTE to ±10m so a large startup offset doesn't cause a huge kick.
                 cte_clamped = max(-10.0, min(10.0, cte))
                 stanley_term = math.degrees(
-                    math.atan2(self._cross_track_k * cte_clamped, self._est_speed)
+                    math.atan2(self._cross_track_k * cte_clamped, self.dead_reckoner.speed)
                 )
                 total_error = heading_error - stanley_term
                 steer = self.pid.update(total_error)

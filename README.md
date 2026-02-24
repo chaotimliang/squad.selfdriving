@@ -8,7 +8,7 @@ Autonomous vehicle navigation for the game [Squad](https://joinsquad.com/). Capt
 The program continuously reads the screen to extract:
 - **Bearing** — heading angle via phase correlation on the compass region (no template matching needed)
 - **Trace coordinates** — player position read from the in-game trace/minimap overlay
-- **Speed** — estimated from the in-game speedometer region
+- **Speed** — read via OCR from the in-game speedometer HUD
 
 ### 2. Waypoint plotting (GUI)
 Press `[` to open the interactive road drawer. The in-game map is captured and transformed into a corrected top-down view. You then click to place waypoints along your desired route. The transformation step exists to compensate for **map inaccuracy** — Squad's in-game map is not pixel-perfect to world coordinates, so a calibration step (see below) is required to align screen pixels to real grid positions.
@@ -83,7 +83,7 @@ templates/              # Overlay and compass templates
 |------|---------|
 | `config/settings.json` | Resolution, compass bbox, OCR path, UI element positions |
 | `config/maps/<name>.json` | Road mask, waypoint polylines, HSV color ranges |
-| `config/vehicles/<name>.json` | PID tuning, key bindings, look-ahead distance, speed estimate |
+| `config/vehicles/<name>.json` | PID tuning, key bindings, look-ahead distance (speed is read live via OCR) |
 
 ### Adding a new map
 

@@ -14,6 +14,5 @@
   "stuck_threshold_seconds": 15,
   "waypoint_reach_radius": 15,
   "look_ahead_distance": 60.0,
-  "cross_track_k": 0.0,
-  "estimated_speed": 3.0
+  "cross_track_k": 0.0
 }
