@@ -6,12 +6,12 @@ Usage:
 Controls:
     - Mouse wheel: Zoom in/out (anchored to cursor position)
     - Middle-click + drag: Pan the view
-    - Left-click on empty area: Start a new road, keep clicking to add points
-    - Double-click or Enter: Finish current road
+    - Left-click on empty area: Start a new waypoint path, keep clicking to add points
+    - Double-click or Enter: Finish current path
     - Left-click + drag a vertex (circle): Move it
-    - Right-click a vertex: Delete it (removes road if < 2 points left)
-    - Right-click a line segment: Delete that road
-    - Escape: Cancel road being drawn / deselect
+    - Right-click a vertex: Delete it (removes path if < 2 points left)
+    - Right-click a line segment: Delete that path
+    - Escape: Cancel path being drawn / deselect
 """
 
 import copy
@@ -67,13 +67,8 @@ class RoadEditor:
         # Road data: list of polylines, each is list of [x, y] in ref_px
         self.roads: list[list[list[int]]] = existing_roads or []
 
-        # HSV for color sampling / auto-detect (full ref image)
-        self._hsv = cv2.cvtColor(ref_bgr, cv2.COLOR_BGR2HSV)
-
         # Editing state
         self._placing = False
-        self._sampling = False
-        self._sampled_colors: list[tuple[int, int, int]] = []
         self._current_pts: list[list[int]] = []
         self._sel_road: int | None = None
         self._sel_vert: int | None = None
@@ -142,48 +137,6 @@ class RoadEditor:
         b = dict(font=("Segoe UI", 10), padx=10, pady=3, relief="flat",
                  cursor="hand2", bd=0)
 
-        self._sample_btn = tk.Button(bar, text="1. Sample", command=self._toggle_sample,
-                                     bg="#445577", fg="white", **b)
-        self._sample_btn.pack(side=tk.LEFT, padx=2)
-
-        self._samples_lbl = tk.Label(bar, text="0", width=2,
-                                     fg="#88bbff", bg="#3c3c3c",
-                                     font=("Consolas", 11, "bold"))
-        self._samples_lbl.pack(side=tk.LEFT)
-
-        tk.Button(bar, text="2. Detect", command=self._auto_detect,
-                  bg="#445577", fg="white", **b).pack(side=tk.LEFT, padx=2)
-
-        tk.Frame(bar, width=6, bg="#3c3c3c").pack(side=tk.LEFT)
-
-        tk.Label(bar, text="Tol:", fg="white", bg="#3c3c3c",
-                 font=("Segoe UI", 10)).pack(side=tk.LEFT, padx=(0, 2))
-        tk.Button(bar, text="\u2212", command=self._tol_down,
-                  bg="#555", fg="white", width=2, **b).pack(side=tk.LEFT)
-        self._tolerance = 25
-        self._tol_lbl = tk.Label(bar, text=str(self._tolerance), width=3,
-                                 fg="#88bbff", bg="#3c3c3c",
-                                 font=("Consolas", 11, "bold"))
-        self._tol_lbl.pack(side=tk.LEFT)
-        tk.Button(bar, text="+", command=self._tol_up,
-                  bg="#555", fg="white", width=2, **b).pack(side=tk.LEFT)
-
-        tk.Frame(bar, width=6, bg="#3c3c3c").pack(side=tk.LEFT)
-
-        tk.Label(bar, text="Min:", fg="white", bg="#3c3c3c",
-                 font=("Segoe UI", 10)).pack(side=tk.LEFT, padx=(0, 2))
-        tk.Button(bar, text="\u2212", command=self._minlen_down,
-                  bg="#555", fg="white", width=2, **b).pack(side=tk.LEFT)
-        self._min_road_len = 150
-        self._minlen_lbl = tk.Label(bar, text=str(self._min_road_len), width=4,
-                                    fg="#88bbff", bg="#3c3c3c",
-                                    font=("Consolas", 11, "bold"))
-        self._minlen_lbl.pack(side=tk.LEFT)
-        tk.Button(bar, text="+", command=self._minlen_up,
-                  bg="#555", fg="white", width=2, **b).pack(side=tk.LEFT)
-
-        tk.Frame(bar, width=6, bg="#3c3c3c").pack(side=tk.LEFT)
-
         tk.Label(bar, text="Width:", fg="white", bg="#3c3c3c",
                  font=("Segoe UI", 10)).pack(side=tk.LEFT, padx=(0, 4))
         tk.Button(bar, text="\u2212", command=self._w_down,
@@ -207,7 +160,7 @@ class RoadEditor:
         tk.Button(bar, text="Save & Quit", command=self._save,
                   bg="#447744", fg="white", **b).pack(side=tk.RIGHT, padx=2)
 
-        self._status = tk.Label(bar, text="Click 'Sample' then click on roads",
+        self._status = tk.Label(bar, text="Click to place waypoints",
                                 fg="#aaa", bg="#3c3c3c", font=("Segoe UI", 9))
         self._status.pack(side=tk.RIGHT, padx=16)
 
@@ -404,19 +357,6 @@ class RoadEditor:
     def _on_lmb(self, event):
         cx, cy = event.x, event.y
 
-        if self._sampling:
-            ix, iy = self._canvas_to_ref(cx, cy)
-            h, s, v = self._hsv[iy, ix]
-            self._sampled_colors.append((int(h), int(s), int(v)))
-            n = len(self._sampled_colors)
-            self._samples_lbl.config(text=str(n))
-            self._status.config(
-                text=f"Sampled #{n}: H={h} S={s} V={v} — "
-                     f"click more roads or click '2. Detect'")
-            self.cv.create_oval(cx - 4, cy - 4, cx + 4, cy + 4,
-                                fill="#ff00ff", outline="white", tags="sample")
-            return
-
         ri, vi = self._hit_vertex(cx, cy)
         if ri is not None:
             self._sel_road, self._sel_vert = ri, vi
@@ -515,9 +455,7 @@ class RoadEditor:
             self._redraw_all()
 
     def _on_esc(self, _event):
-        if self._sampling:
-            self._toggle_sample()
-        elif self._placing:
+        if self._placing:
             self._placing = False
             self._current_pts = []
             self._redraw()
@@ -581,108 +519,6 @@ class RoadEditor:
         self._push_undo()
         self._redraw()
         self._status.config(text="Cleared")
-
-    # ---- sampling mode -------------------------------------------------
-
-    def _toggle_sample(self):
-        self._sampling = not self._sampling
-        if self._sampling:
-            self._placing = False
-            self._current_pts = []
-            self._sample_btn.config(bg="#cc6600", text="Sampling...")
-            self.cv.config(cursor="target")
-            self._status.config(
-                text="Click on roads to sample their color. "
-                     "Click different road types for variety.")
-        else:
-            self._sample_btn.config(bg="#445577", text="1. Sample")
-            self.cv.config(cursor="crosshair")
-            self.cv.delete("sample")
-            self._redraw()
-            n = len(self._sampled_colors)
-            self._status.config(text=f"{n} color(s) sampled — click '2. Detect'")
-
-    # ---- tolerance / min length ----------------------------------------
-
-    def _tol_down(self):
-        self._tolerance = max(5, self._tolerance - 5)
-        self._tol_lbl.config(text=str(self._tolerance))
-
-    def _tol_up(self):
-        self._tolerance = min(80, self._tolerance + 5)
-        self._tol_lbl.config(text=str(self._tolerance))
-
-    def _minlen_down(self):
-        self._min_road_len = max(30, self._min_road_len - 30)
-        self._minlen_lbl.config(text=str(self._min_road_len))
-
-    def _minlen_up(self):
-        self._min_road_len = min(600, self._min_road_len + 30)
-        self._minlen_lbl.config(text=str(self._min_road_len))
-
-    # ---- auto-detect ---------------------------------------------------
-
-    def _auto_detect(self):
-        if self._sampling:
-            self._toggle_sample()
-
-        if not self._sampled_colors:
-            self._status.config(
-                text="Click '1. Sample' first, then click on a few roads")
-            return
-
-        self._status.config(text="Detecting roads from sampled colors...")
-        self.root.update()
-
-        tol = self._tolerance
-        combined = np.zeros((self.img_h, self.img_w), dtype=np.uint8)
-        for h, s, v in self._sampled_colors:
-            lo = np.array([max(0, h - tol // 2), max(0, s - tol), max(0, v - tol)],
-                          dtype=np.uint8)
-            hi = np.array([min(179, h + tol // 2), min(255, s + tol), min(255, v + tol)],
-                          dtype=np.uint8)
-            m = cv2.inRange(self._hsv, lo, hi)
-            combined = cv2.bitwise_or(combined, m)
-
-        k_open = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-        combined = cv2.morphologyEx(combined, cv2.MORPH_OPEN, k_open)
-        k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
-        combined = cv2.morphologyEx(combined, cv2.MORPH_CLOSE, k_close)
-
-        num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(
-            combined, connectivity=8)
-        for i in range(1, num_labels):
-            if stats[i, cv2.CC_STAT_AREA] < 300:
-                combined[labels == i] = 0
-
-        num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(
-            combined, connectivity=8)
-        for i in range(1, num_labels):
-            w = stats[i, cv2.CC_STAT_WIDTH]
-            h = stats[i, cv2.CC_STAT_HEIGHT]
-            area = stats[i, cv2.CC_STAT_AREA]
-            solidity = area / max(w * h, 1)
-            aspect = max(w, h) / max(min(w, h), 1)
-            if solidity > 0.5 and aspect < 2.5:
-                combined[labels == i] = 0
-
-        skeleton = _skeletonize(combined)
-        new_roads = _trace_skeleton_to_polylines(
-            skeleton,
-            min_length=self._min_road_len,
-            simplify_epsilon=12,
-        )
-
-        if new_roads:
-            self.roads.extend(new_roads)
-            self._push_undo()
-            self._redraw()
-            self._status.config(
-                text=f"Detected {len(new_roads)} road(s) — "
-                     f"right-click to delete bad ones, adjust Tol/Min and re-detect")
-        else:
-            self._status.config(
-                text="No roads found — try lower Tol or Min, or sample more colors")
 
     # ---- save ----------------------------------------------------------
 
@@ -755,98 +591,6 @@ def _pt_seg_dist(px, py, x1, y1, x2, y2):
         return ((px - x1) ** 2 + (py - y1) ** 2) ** 0.5
     t = max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)))
     return ((px - x1 - t * dx) ** 2 + (py - y1 - t * dy) ** 2) ** 0.5
-
-
-def _skeletonize(mask):
-    """Morphological thinning to 1-pixel wide skeleton."""
-    skel = np.zeros_like(mask)
-    elem = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))
-    img = mask.copy()
-    while True:
-        eroded = cv2.erode(img, elem)
-        temp = cv2.dilate(eroded, elem)
-        temp = cv2.subtract(img, temp)
-        skel = cv2.bitwise_or(skel, temp)
-        img = eroded
-        if cv2.countNonZero(img) == 0:
-            break
-    return skel
-
-
-def _neighbor_count(skel, y, x):
-    """Count 8-connected neighbors of a skeleton pixel."""
-    h, w = skel.shape
-    count = 0
-    for dy in (-1, 0, 1):
-        for dx in (-1, 0, 1):
-            if dy == 0 and dx == 0:
-                continue
-            ny, nx = y + dy, x + dx
-            if 0 <= ny < h and 0 <= nx < w and skel[ny, nx] > 0:
-                count += 1
-    return count
-
-
-def _trace_skeleton_to_polylines(skeleton, min_length=100, simplify_epsilon=10):
-    """Trace a skeleton image into polylines by following connected paths."""
-    h, w = skeleton.shape
-    visited = np.zeros_like(skeleton, dtype=bool)
-
-    ys, xs = np.nonzero(skeleton)
-    endpoints = []
-    junctions = []
-    for x, y in zip(xs, ys):
-        nc = _neighbor_count(skeleton, y, x)
-        if nc == 1:
-            endpoints.append((x, y))
-        elif nc >= 3:
-            junctions.append((x, y))
-
-    polylines = []
-
-    def _trace_from(start_x, start_y):
-        path = [(start_x, start_y)]
-        visited[start_y, start_x] = True
-        x, y = start_x, start_y
-        while True:
-            found = False
-            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1),
-                           (-1, -1), (-1, 1), (1, -1), (1, 1)]:
-                nx, ny = x + dx, y + dy
-                if (0 <= nx < w and 0 <= ny < h
-                        and skeleton[ny, nx] > 0 and not visited[ny, nx]):
-                    visited[ny, nx] = True
-                    path.append((nx, ny))
-                    x, y = nx, ny
-                    found = True
-                    break
-            if not found:
-                break
-        return path
-
-    for ex, ey in endpoints:
-        if visited[ey, ex]:
-            continue
-        path = _trace_from(ex, ey)
-        if len(path) >= min_length:
-            polylines.append(path)
-
-    for x, y in zip(xs, ys):
-        if visited[y, x]:
-            continue
-        path = _trace_from(x, y)
-        if len(path) >= min_length:
-            polylines.append(path)
-
-    result = []
-    for path in polylines:
-        pts = np.array(path, dtype=np.int32).reshape(-1, 1, 2)
-        approx = cv2.approxPolyDP(pts, simplify_epsilon, closed=False)
-        if len(approx) >= 2:
-            simplified = [[int(p[0][0]), int(p[0][1])] for p in approx]
-            result.append(simplified)
-
-    return result
 
 
 # ---- entry point -------------------------------------------------------
