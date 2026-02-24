@@ -1,0 +1,51 @@
+{
+  "resolution": [
+    1920,
+    1080
+  ],
+  "compass_bbox": [
+    120,
+    1016,
+    940,
+    1050
+  ],
+  "compass_degrees_per_pixel": 0.12,
+  "map_calibration": {
+    "map_origin_px": [
+      937,
+      213
+    ],
+    "map_end_px": [
+      1855,
+      1017
+    ],
+    "map_origin_world": [
+      0,
+      0
+    ],
+    "map_end_world": [
+      4000,
+      4000
+    ],
+    "calibration_points": [
+      {
+        "screen": [
+          1485.096479791395,
+          542.9130812690134
+        ],
+        "ref": [
+          2444.0,
+          1681.0
+        ]
+      }
+    ]
+  },
+  "map_read_interval": 3.0,
+  "tesseract_cmd": "C:\\Program Files\\Tesseract-OCR\\tesseract.exe",
+  "traceview": {
+    "bbox": [750, 360, 1300, 460]
+  },
+  "speedometer": {
+    "bbox": [860, 940, 1060, 990]
+  }
+}

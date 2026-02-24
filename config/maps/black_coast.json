@@ -1,0 +1,46 @@
+{
+  "map_name": "Black Coast Seed v1",
+  "main_base_search_text": "Main",
+  "road_hsv_ranges": [],
+  "fallback_waypoints": [],
+  "road_mask_file": "black_coast_roads.png",
+  "road_polylines": [
+    {
+      "points": [
+        [
+          452,
+          372
+        ],
+        [
+          398,
+          408
+        ],
+        [
+          367,
+          433
+        ],
+        [
+          336,
+          453
+        ],
+        [
+          312,
+          469
+        ],
+        [
+          293,
+          486
+        ],
+        [
+          268,
+          507
+        ],
+        [
+          246,
+          523
+        ]
+      ],
+      "width": 34
+    }
+  ]
+}

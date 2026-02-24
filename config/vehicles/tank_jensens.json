@@ -1,0 +1,20 @@
+{
+  "name": "Tank (Jensen's Range — reference pixel units)",
+  "_note": "Jensen's Range ~1.5km at 4096px = ~0.37m/px. Speed 50km/h = 13.9m/s = ~37 px/s",
+  "pid": {
+    "kp": 0.02,
+    "ki": 0.001,
+    "kd": 0.005
+  },
+  "forward_key": "w",
+  "reverse_key": "s",
+  "left_key": "a",
+  "right_key": "d",
+  "boost_key": "lshift",
+  "steer_deadzone": 0.15,
+  "stuck_threshold_seconds": 15,
+  "waypoint_reach_radius": 30,
+  "look_ahead_distance": 120,
+  "cross_track_k": 0.0,
+  "estimated_speed": 37.0
+}

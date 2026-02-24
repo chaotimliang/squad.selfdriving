@@ -1,0 +1,7 @@
+dxcam
+opencv-python>=4.8.0
+numpy>=1.24.0
+pydirectinput>=1.0.4
+keyboard>=0.13.5
+pytesseract>=0.3.10
+Pillow>=10.0.0

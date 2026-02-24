@@ -1,0 +1,125 @@
+{
+  "map_name": "Jensen's Range",
+  "map_image": "maps/Jensens_Range_Minimap_7.webp",
+  "waypoint_space": "ref_image",
+  "road_polylines": [
+    {
+      "points": [
+        [
+          2243,
+          2498
+        ],
+        [
+          2293,
+          2548
+        ],
+        [
+          2302,
+          2585
+        ],
+        [
+          2302,
+          2621
+        ],
+        [
+          2298,
+          2685
+        ],
+        [
+          2398,
+          2698
+        ],
+        [
+          2475,
+          2666
+        ],
+        [
+          2507,
+          2625
+        ],
+        [
+          2534,
+          2557
+        ],
+        [
+          2544,
+          2498
+        ],
+        [
+          2539,
+          2462
+        ],
+        [
+          2680,
+          2453
+        ],
+        [
+          2735,
+          2507
+        ],
+        [
+          2808,
+          2603
+        ]
+      ],
+      "width": 28
+    }
+  ],
+  "squadmc_bounds": [1509, 1511],
+  "ue4_origin": [-108450.0, 144750.0],
+  "road_mask_file": "jensens_range_roads.png",
+  "route_segments": [
+    {
+      "bearing": 135.0,
+      "distance_ref_px": 70.7
+    },
+    {
+      "bearing": 166.3,
+      "distance_ref_px": 38.1
+    },
+    {
+      "bearing": 180.0,
+      "distance_ref_px": 36.0
+    },
+    {
+      "bearing": 183.6,
+      "distance_ref_px": 64.1
+    },
+    {
+      "bearing": 97.4,
+      "distance_ref_px": 100.8
+    },
+    {
+      "bearing": 67.4,
+      "distance_ref_px": 83.4
+    },
+    {
+      "bearing": 38.0,
+      "distance_ref_px": 52.0
+    },
+    {
+      "bearing": 21.7,
+      "distance_ref_px": 73.2
+    },
+    {
+      "bearing": 9.6,
+      "distance_ref_px": 59.8
+    },
+    {
+      "bearing": 352.1,
+      "distance_ref_px": 36.3
+    },
+    {
+      "bearing": 86.3,
+      "distance_ref_px": 141.3
+    },
+    {
+      "bearing": 134.5,
+      "distance_ref_px": 77.1
+    },
+    {
+      "bearing": 142.8,
+      "distance_ref_px": 120.6
+    }
+  ]
+}

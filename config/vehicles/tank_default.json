@@ -1,0 +1,19 @@
+{
+  "name": "Default Tank",
+  "pid": {
+    "kp": 0.02,
+    "ki": 0.001,
+    "kd": 0.005
+  },
+  "forward_key": "w",
+  "reverse_key": "s",
+  "left_key": "a",
+  "right_key": "d",
+  "boost_key": "lshift",
+  "steer_deadzone": 0.15,
+  "stuck_threshold_seconds": 15,
+  "waypoint_reach_radius": 15,
+  "look_ahead_distance": 60.0,
+  "cross_track_k": 0.0,
+  "estimated_speed": 3.0
+}
